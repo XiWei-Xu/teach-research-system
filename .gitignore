@@ -1,0 +1,28 @@
+# ===== Java / Maven =====
+target/
+*.class
+*.jar
+*.war
+*.log
+logs/
+
+# ===== IDE =====
+.idea/
+*.iml
+.vscode/
+*.swp
+.DS_Store
+
+# ===== 前端 / Node =====
+node_modules/
+dist/
+.cache/
+npm-debug.log*
+yarn-error.log*
+.eslintcache
+
+# ===== SVN =====
+.svn/
+
+# ===== 本地配置(防止泄露密码) =====
+# 如需提交本地数据库配置，请确认已去除真实密码

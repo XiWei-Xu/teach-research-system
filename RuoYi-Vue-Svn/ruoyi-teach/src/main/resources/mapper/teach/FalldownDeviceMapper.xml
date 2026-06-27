@@ -1,0 +1,114 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.teach.mapper.FalldownDeviceMapper">
+
+    <resultMap id="BaseResultMap" type="com.ruoyi.teach.domain.entity.FalldownDevice">
+            <id property="id" column="Id" />
+            <result property="deviceCode" column="DeviceCode" />
+            <result property="status" column="Status" />
+            <result property="model" column="Model" />
+            <result property="contactPhones" column="ContactPhones" />
+            <result property="phone" column="Phone" />
+            <result property="flag" column="Flag" />
+            <result property="createBy" column="CreateBy" />
+            <result property="updateBy" column="UpdateBy" />
+            <result property="remark" column="Remark" />
+            <result property="createTime" column="CreateTime" />
+            <result property="updateTime" column="UpdateTime" />
+            <result property="deleteTime" column="DeleteTime" />
+    </resultMap>
+
+    <sql id="Base_Column_List">
+        Id,DeviceCode,Status,Model,ContactPhones,Phone,
+        Flag,CreateBy,UpdateBy,Remark,CreateTime,
+        UpdateTime,DeleteTime
+    </sql>
+
+    <select id="findByConditions" resultMap="BaseResultMap">
+        SELECT
+            <include refid="Base_Column_List"/>
+        FROM
+            falldown_device
+        <where>
+            <if test="deviceCode != null">
+                <bind name="codePattern" value="'%' + deviceCode + '%'" />
+                AND DeviceCode LIKE #{codePattern}
+            </if>
+            <if test="model != null">
+                <bind name="modelPattern" value="'%' + model + '%'" />
+                AND Model LIKE #{modelPattern}
+            </if>
+            <if test="status != null">
+                AND Status = #{status}
+            </if>
+        </where>
+        ORDER BY id DESC
+    </select>
+
+    <!-- 根据主键查询单条（编辑回显用） -->
+    <select id="selectFalldownDeviceById" resultMap="BaseResultMap">
+        SELECT
+            <include refid="Base_Column_List"/>
+        FROM
+            falldown_device
+        WHERE Id = #{id}
+    </select>
+
+    <!-- 新增：只插入有值的列，CreateTime 由 service 传入 -->
+    <insert id="insertFalldownDevice" parameterType="com.ruoyi.teach.domain.entity.FalldownDevice"
+            useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO falldown_device
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="deviceCode != null">DeviceCode,</if>
+            <if test="status != null">Status,</if>
+            <if test="model != null">Model,</if>
+            <if test="contactPhones != null">ContactPhones,</if>
+            <if test="phone != null">Phone,</if>
+            <if test="remark != null">Remark,</if>
+            <if test="createTime != null">CreateTime,</if>
+        </trim>
+        <trim prefix="VALUES (" suffix=")" suffixOverrides=",">
+            <if test="deviceCode != null">#{deviceCode},</if>
+            <if test="status != null">#{status},</if>
+            <if test="model != null">#{model},</if>
+            <if test="contactPhones != null">#{contactPhones},</if>
+            <if test="phone != null">#{phone},</if>
+            <if test="remark != null">#{remark},</if>
+            <if test="createTime != null">#{createTime},</if>
+        </trim>
+    </insert>
+
+    <!-- 修改：只更新有值的列，按主键 Id 定位 -->
+    <update id="updateFalldownDevice" parameterType="com.ruoyi.teach.domain.entity.FalldownDevice">
+        UPDATE falldown_device
+        <set>
+            <if test="deviceCode != null">DeviceCode = #{deviceCode},</if>
+            <if test="status != null">Status = #{status},</if>
+            <if test="model != null">Model = #{model},</if>
+            <if test="contactPhones != null">ContactPhones = #{contactPhones},</if>
+            <if test="phone != null">Phone = #{phone},</if>
+            <if test="remark != null">Remark = #{remark},</if>
+            <if test="updateTime != null">UpdateTime = #{updateTime},</if>
+        </set>
+        WHERE Id = #{id}
+    </update>
+
+    <!-- 统计设备编号数量：用于唯一性校验，修改时排除自身 -->
+    <select id="countByDeviceCode" resultType="int">
+        SELECT COUNT(1) FROM falldown_device
+        WHERE DeviceCode = #{deviceCode}
+        <if test="excludeId != null">
+            AND Id != #{excludeId}
+        </if>
+    </select>
+
+    <!-- 批量删除：根据主键数组 -->
+    <delete id="deleteFalldownDeviceByIds">
+        DELETE FROM falldown_device WHERE Id IN
+        <foreach collection="ids" item="id" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+</mapper>

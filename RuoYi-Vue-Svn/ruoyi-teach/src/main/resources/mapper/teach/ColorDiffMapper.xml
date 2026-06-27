@@ -1,0 +1,83 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.teach.mapper.ColorDiffMapper">
+
+    <resultMap id="BaseResultMap" type="com.ruoyi.teach.domain.entity.ColorDiff">
+            <id property="id" column="Id" />
+            <result property="name" column="Name" />
+            <result property="brightness" column="Brightness" />
+            <result property="redGreen" column="RedGreen" />
+            <result property="yellowBlue" column="YellowBlue" />
+            <result property="image" column="Image" />
+    </resultMap>
+
+    <sql id="Base_Column_List">
+        Id,Name,Brightness,RedGreen,YellowBlue,Image
+    </sql>
+
+    <select id="findByConditions" resultMap="BaseResultMap">
+        SELECT
+            <include refid="Base_Column_List"/>
+        FROM
+            color_diff
+        <where>
+            <if test="name != null">
+                <bind name="namePattern" value="'%' + name + '%'" />
+                AND Name LIKE #{namePattern}
+            </if>
+        </where>
+        ORDER BY Id DESC
+    </select>
+
+    <!-- 根据主键查询单条（编辑回显用） -->
+    <select id="selectColorDiffById" resultMap="BaseResultMap">
+        SELECT
+            <include refid="Base_Column_List"/>
+        FROM
+            color_diff
+        WHERE Id = #{id}
+    </select>
+
+    <!-- 新增：只插入有值的列 -->
+    <insert id="insertColorDiff" parameterType="com.ruoyi.teach.domain.entity.ColorDiff"
+            useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO color_diff
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="name != null">Name,</if>
+            <if test="brightness != null">Brightness,</if>
+            <if test="redGreen != null">RedGreen,</if>
+            <if test="yellowBlue != null">YellowBlue,</if>
+            <if test="image != null">Image,</if>
+        </trim>
+        <trim prefix="VALUES (" suffix=")" suffixOverrides=",">
+            <if test="name != null">#{name},</if>
+            <if test="brightness != null">#{brightness},</if>
+            <if test="redGreen != null">#{redGreen},</if>
+            <if test="yellowBlue != null">#{yellowBlue},</if>
+            <if test="image != null">#{image},</if>
+        </trim>
+    </insert>
+
+    <!-- 修改：只更新有值的列，按主键 Id 定位 -->
+    <update id="updateColorDiff" parameterType="com.ruoyi.teach.domain.entity.ColorDiff">
+        UPDATE color_diff
+        <set>
+            <if test="name != null">Name = #{name},</if>
+            <if test="brightness != null">Brightness = #{brightness},</if>
+            <if test="redGreen != null">RedGreen = #{redGreen},</if>
+            <if test="yellowBlue != null">YellowBlue = #{yellowBlue},</if>
+            <if test="image != null">Image = #{image},</if>
+        </set>
+        WHERE Id = #{id}
+    </update>
+
+    <!-- 批量删除：根据主键数组 -->
+    <delete id="deleteColorDiffByIds">
+        DELETE FROM color_diff WHERE Id IN
+        <foreach collection="ids" item="id" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+</mapper>

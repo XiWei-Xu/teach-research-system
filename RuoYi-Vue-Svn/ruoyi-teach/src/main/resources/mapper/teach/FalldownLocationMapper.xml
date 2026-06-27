@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.teach.mapper.FalldownLocationMapper">
+
+    <resultMap type="com.ruoyi.teach.domain.entity.FalldownLocation" id="FalldownLocationResult">
+        <id property="id" column="Id"/>
+        <result property="deviceCode" column="DeviceCode"/>
+        <result property="status" column="Status"/>
+        <result property="lon" column="Lon"/>
+        <result property="lat" column="Lat"/>
+        <result property="remark" column="Remark"/>
+        <result property="updateTime" column="UpdateTime"/>
+    </resultMap>
+
+    <!-- 查询全部有经纬度的点位（地图标点 / 热力图用） -->
+    <select id="selectAll" resultMap="FalldownLocationResult">
+        SELECT Id,DeviceCode,Status,Lon,Lat,Remark,UpdateTime
+        FROM falldown_location
+        WHERE Lon IS NOT NULL AND Lat IS NOT NULL
+        ORDER BY Id
+    </select>
+
+</mapper>

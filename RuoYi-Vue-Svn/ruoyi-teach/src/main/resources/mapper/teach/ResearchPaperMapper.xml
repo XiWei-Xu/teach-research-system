@@ -1,0 +1,130 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.teach.mapper.ResearchPaperMapper">
+
+    <resultMap type="com.ruoyi.teach.domain.entity.ResearchPaper" id="ResearchPaperResult">
+        <id property="id" column="Id"/>
+        <result property="title" column="Title"/>
+        <result property="author" column="Author"/>
+        <result property="type" column="Type"/>
+        <result property="code" column="Code"/>
+        <result property="publishDate" column="PublishDate"/>
+        <result property="journal" column="Journal"/>
+        <result property="orgnization" column="Orgnization"/>
+        <result property="level" column="Level"/>
+        <result property="createBy" column="CreateBy"/>
+        <result property="updateBy" column="UpdateBy"/>
+        <result property="createTime" column="CreateTime"/>
+        <result property="updateTime" column="UpdateTime"/>
+        <result property="deleteTime" column="DeleteTime"/>
+    </resultMap>
+
+    <sql id="Base_Column_List">
+        Id,Title,Author,Type,Code,PublishDate,Journal,Orgnization,Level,
+        CreateBy,UpdateBy,CreateTime,UpdateTime,DeleteTime
+    </sql>
+
+    <!-- 条件分页查询：标题、作者模糊匹配，级别精确匹配 -->
+    <select id="findByConditions" resultMap="ResearchPaperResult">
+        SELECT
+            <include refid="Base_Column_List"/>
+        FROM
+            research_paper
+        <where>
+            <if test="title != null and title != ''">
+                <bind name="titlePattern" value="'%' + title + '%'"/>
+                AND Title LIKE #{titlePattern}
+            </if>
+            <if test="author != null and author != ''">
+                <bind name="authorPattern" value="'%' + author + '%'"/>
+                AND Author LIKE #{authorPattern}
+            </if>
+            <if test="level != null and level != ''">
+                AND Level = #{level}
+            </if>
+        </where>
+        ORDER BY Id DESC
+    </select>
+
+    <!-- 查询全部（业绩点统计用） -->
+    <select id="selectAll" resultMap="ResearchPaperResult">
+        SELECT
+            <include refid="Base_Column_List"/>
+        FROM research_paper
+        ORDER BY Id DESC
+    </select>
+
+    <!-- 根据主键查询单条（编辑回显用） -->
+    <select id="selectPaperById" resultMap="ResearchPaperResult">
+        SELECT
+            <include refid="Base_Column_List"/>
+        FROM
+            research_paper
+        WHERE Id = #{id}
+    </select>
+
+    <!-- 新增：只插入有值的列，CreateTime 由 service 传入 -->
+    <insert id="insertPaper" parameterType="com.ruoyi.teach.domain.entity.ResearchPaper"
+            useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO research_paper
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="title != null">Title,</if>
+            <if test="author != null">Author,</if>
+            <if test="type != null">Type,</if>
+            <if test="code != null">Code,</if>
+            <if test="publishDate != null">PublishDate,</if>
+            <if test="journal != null">Journal,</if>
+            <if test="orgnization != null">Orgnization,</if>
+            <if test="level != null">Level,</if>
+            <if test="createTime != null">CreateTime,</if>
+        </trim>
+        <trim prefix="VALUES (" suffix=")" suffixOverrides=",">
+            <if test="title != null">#{title},</if>
+            <if test="author != null">#{author},</if>
+            <if test="type != null">#{type},</if>
+            <if test="code != null">#{code},</if>
+            <if test="publishDate != null">#{publishDate},</if>
+            <if test="journal != null">#{journal},</if>
+            <if test="orgnization != null">#{orgnization},</if>
+            <if test="level != null">#{level},</if>
+            <if test="createTime != null">#{createTime},</if>
+        </trim>
+    </insert>
+
+    <!-- 修改：只更新有值的列，按主键 Id 定位 -->
+    <update id="updatePaper" parameterType="com.ruoyi.teach.domain.entity.ResearchPaper">
+        UPDATE research_paper
+        <set>
+            <if test="title != null">Title = #{title},</if>
+            <if test="author != null">Author = #{author},</if>
+            <if test="type != null">Type = #{type},</if>
+            <if test="code != null">Code = #{code},</if>
+            <if test="publishDate != null">PublishDate = #{publishDate},</if>
+            <if test="journal != null">Journal = #{journal},</if>
+            <if test="orgnization != null">Orgnization = #{orgnization},</if>
+            <if test="level != null">Level = #{level},</if>
+            <if test="updateTime != null">UpdateTime = #{updateTime},</if>
+        </set>
+        WHERE Id = #{id}
+    </update>
+
+    <!-- 统计论文编号数量：用于唯一性校验，修改时排除自身 -->
+    <select id="countByCode" resultType="int">
+        SELECT COUNT(1) FROM research_paper
+        WHERE Code = #{code}
+        <if test="excludeId != null">
+            AND Id != #{excludeId}
+        </if>
+    </select>
+
+    <!-- 批量删除：根据主键数组 -->
+    <delete id="deletePaperByIds">
+        DELETE FROM research_paper WHERE Id IN
+        <foreach collection="ids" item="id" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+
+</mapper>
